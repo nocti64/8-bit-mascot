@@ -8,7 +8,7 @@
 
 ## Overview
 
-A Windows 11 desktop pet app featuring two 8-bit pixel art characters — the user and their wife — rendered from real photos using AI generation. Characters float on the desktop in transparent windows, animate independently, and react to clicks.
+A Windows 11 desktop pet app featuring two 8-bit pixel art characters — Tim and Melody — rendered from real photos using AI generation. Characters float on the desktop in transparent windows, animate independently, and react to clicks. All character properties are defined in per-character YAML config files so new characters can be added without touching code.
 
 ---
 
@@ -35,9 +35,9 @@ ChatGPT (DALL-E 4) with photo reference upload. Fallback: Midjourney `--cref` fo
 | look_left | 2 | head turn |
 
 ### Generation Order
-1. Generate `idle` for character A → confirm likeness
-2. Use idle as reference → generate remaining 6 animations for character A
-3. Repeat for character B (wife)
+1. Generate `idle` for Tim → confirm likeness
+2. Use idle as reference → generate remaining 6 animations for Tim
+3. Repeat for Melody
 
 ---
 
@@ -45,20 +45,42 @@ ChatGPT (DALL-E 4) with photo reference upload. Fallback: Midjourney `--cref` fo
 
 ```
 8-bit-mascot/
-├── main.py              # entry point — spawns two Character windows
+├── main.py              # entry point — loads all configs, spawns one window per character
 ├── character.py         # Character class: state machine + animation loop
 ├── sprite_sheet.py      # loads PNG, slices into frame list
-├── config.py            # per-character config (paths, speed, scale)
+├── characters/          # one YAML config file per character
+│   ├── tim.yaml
+│   └── melody.yaml
 └── assets/
-    ├── nocti/           # user's sprite sheets
+    ├── tim/             # Tim's sprite sheets
     │   ├── idle.png
     │   ├── walk_right.png   # walk_left is this flipped in code
     │   ├── jump.png
     │   ├── happy.png
     │   ├── look_right.png
     │   └── look_left.png
-    └── wife/            # wife's sprite sheets (same structure)
+    └── melody/          # Melody's sprite sheets (same structure)
 ```
+
+`main.py` scans `characters/` and spawns one window for every `.yaml` file found — adding a new character is as simple as dropping in a new config + sprite folder.
+
+---
+
+## Character Config Schema
+
+Each character is described by a YAML file in `characters/`. Example — `characters/tim.yaml`:
+
+```yaml
+name: Tim           # display name (used in window title / future dialogue)
+sprite_dir: assets/tim
+speed: 2            # px per animation tick (horizontal movement)
+scale: 2            # render scale — 64px sprite displayed at 128px
+start_x: 200        # initial screen X position (px from left)
+start_y: null       # null = bottom of screen above taskbar
+fps: 8              # animation frames per second
+```
+
+All fields have sensible defaults in code; `name` and `sprite_dir` are the only required fields.
 
 ---
 
@@ -86,44 +108,22 @@ Rules:
 
 ## Animation Engine
 
-- `QTimer` fires every 120ms (~8 FPS) — appropriate for pixel art feel
+- `QTimer` interval derived from `fps` in config (default 120ms = 8 FPS) — appropriate for pixel art feel
 - `sprite_sheet.py` slices a horizontal PNG into a list of `QPixmap` frames
 - `character.py` cycles through frames; on last frame, signals state machine to advance
 - Window: `Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool`, transparent background
 
 ---
 
-## Config Schema (`config.py`)
-
-```python
-CHARACTERS = {
-    "nocti": {
-        "sprite_dir": "assets/nocti",
-        "speed": 2,          # px per tick
-        "scale": 2,          # render at 2× (128×128 on screen)
-        "start_x": 200,
-        "start_y": None,     # None = bottom of screen
-    },
-    "wife": {
-        "sprite_dir": "assets/wife",
-        "speed": 2,
-        "scale": 2,
-        "start_x": 400,
-        "start_y": None,
-    },
-}
-```
-
----
-
 ## MVP Scope
 
 **In scope:**
-- Two independent characters on desktop
+- Two independent characters on desktop (Tim & Melody)
 - 7 animation states per character
 - Click-to-happy interaction
 - Random idle behavior loop
 - Always-on-top transparent windows
+- Config-file-driven character definitions (YAML)
 
 **Out of scope (future phases):**
 - Character-to-character interaction / dialogue
@@ -139,6 +139,6 @@ CHARACTERS = {
 - Development: `python main.py`
 - Distribution: PyInstaller → single `.exe`
   ```
-  pyinstaller --onefile --windowed --add-data "assets;assets" main.py
+  pyinstaller --onefile --windowed --add-data "assets;assets" --add-data "characters;characters" main.py
   ```
 
