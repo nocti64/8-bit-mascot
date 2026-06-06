@@ -5,10 +5,16 @@ from PIL import Image
 SPRITE_FILES = {
     "idle": 2,
     "walk_right": 4,
+    "walk_left": 4,
     "jump": 3,
     "happy": 4,
     "look_right": 2,
     "look_left": 2,
+    "sit_down": 3,
+    "sit_idle": 2,
+    "stand_up": 3,
+    "wave": 3,
+    "eat_fries": 4,
 }
 
 CHARACTERS = {
