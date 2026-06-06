@@ -1,5 +1,9 @@
 import sys
-from PyQt6.QtWidgets import QApplication, QMainWindow, QWidget, QHBoxLayout, QVBoxLayout, QLabel, QComboBox, QCheckBox, QFormLayout, QTextEdit
+from PyQt6.QtWidgets import (
+    QApplication, QMainWindow, QWidget, QHBoxLayout, QVBoxLayout, 
+    QLabel, QComboBox, QCheckBox, QFormLayout, QTextEdit, 
+    QPushButton, QFileDialog, QMessageBox
+)
 
 class CharacterCreatorApp(QMainWindow):
     def __init__(self):
@@ -52,6 +56,16 @@ class CharacterCreatorApp(QMainWindow):
         self.prompt_text = QTextEdit()
         self.content_layout.addWidget(self.prompt_text)
         
+        button_layout = QHBoxLayout()
+        copy_btn = QPushButton("Copy to Clipboard")
+        copy_btn.clicked.connect(self.copy_to_clipboard)
+        save_btn = QPushButton("Save to File")
+        save_btn.clicked.connect(self.save_to_file)
+        
+        button_layout.addWidget(copy_btn)
+        button_layout.addWidget(save_btn)
+        self.content_layout.addLayout(button_layout)
+        
         self.layout.addWidget(self.content)
 
         # Connect signals
@@ -86,6 +100,17 @@ Reference style: Celeste, Stardew Valley pixel art depth."""
         prompt = "\n".join([line for line in prompt.split("\n") if line.strip() and not line.strip().endswith(":")])
         
         self.prompt_text.setPlainText(prompt)
+
+    def copy_to_clipboard(self):
+        QApplication.clipboard().setText(self.prompt_text.toPlainText())
+        QMessageBox.information(self, "Success", "Prompt copied to clipboard!")
+
+    def save_to_file(self):
+        path, _ = QFileDialog.getSaveFileName(self, "Save Prompt", "character_prompt.txt", "Text Files (*.txt)")
+        if path:
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(self.prompt_text.toPlainText())
+            QMessageBox.information(self, "Success", f"Prompt saved to {path}")
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
