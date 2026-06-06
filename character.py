@@ -43,7 +43,11 @@ class Character(QWidget):
         sprite_dir = Path(self.config.sprite_dir)
         self.sprites = {}
         for state, count in SPRITE_FILES.items():
-            self.sprites[state] = load_frames(str(sprite_dir / f"{state}.png"), count)
+            path = sprite_dir / f"{state}.png"
+            try:
+                self.sprites[state] = load_frames(str(path), count)
+            except FileNotFoundError:
+                pass  # character doesn't have this animation
 
     def _init_window(self):
         self.setWindowFlags(
@@ -107,8 +111,12 @@ class Character(QWidget):
             self.move(new_x, self.y())
 
     def _pick_behavior(self):
-        states = ["walk_right", "walk_left", "jump", "happy", "look_right", "look_left", "idle"]
-        weights = [20, 20, 10, 10, 15, 15, 10]
+        candidates = [
+            ("walk_right", 20), ("walk_left", 20), ("jump", 10), ("happy", 10),
+            ("look_right", 15), ("look_left", 15), ("idle", 10),
+        ]
+        available = [(s, w) for s, w in candidates if s in self.sprites]
+        states, weights = zip(*available) if available else (["idle"], [1])
         chosen = random.choices(states, weights=weights)[0]
         if chosen == "walk_right":
             self.direction = 1

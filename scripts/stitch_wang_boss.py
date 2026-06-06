@@ -15,9 +15,10 @@ STATES = {
     "happy":      ["ori_happy_1.png",   "happy_2.png",       "ori_happy_1.png",  "happy_2.png"],
     "look_right": ["walk_right_1.png",  "walk_right_1.png"],
     "look_left":  ["walk_right_1.png",  "walk_right_1.png"],  # flipped below
+    "walk_left":  ["walk_right_1.png",  "walk_right_2.png",  "walk_right_3.png",  "walk_right_2.png"],  # flipped
 }
 
-FLIP_STATES = {"look_left"}
+FLIP_STATES = {"look_left", "walk_left"}
 
 
 def stitch(filenames: list[str], flip: bool = False) -> Image.Image:
