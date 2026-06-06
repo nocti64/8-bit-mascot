@@ -1,8 +1,7 @@
 import random
 from pathlib import Path
-from PyQt6.QtWidgets import QWidget, QLabel
+from PyQt6.QtWidgets import QWidget, QLabel, QApplication
 from PyQt6.QtCore import Qt, QTimer
-from PyQt6.QtGui import QTransform
 from config_loader import CharacterConfig
 from sprite_sheet import load_frames, flip_horizontal
 
@@ -39,17 +38,17 @@ class Character(QWidget):
             | Qt.WindowType.Tool
         )
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
-        size = 64 * self.config.scale
-        self.setFixedSize(size, size)
+        self._size = 64 * self.config.scale
+        self.setFixedSize(self._size, self._size)
         self.label = QLabel(self)
-        self.label.setFixedSize(size, size)
+        self.label.setFixedSize(self._size, self._size)
         self.label.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
     def _init_state(self):
         self.state = "idle"
         self.frame_index = 0
         self.direction = 1
-        screen = self.screen().availableGeometry()
+        screen = (self.screen() or QApplication.primaryScreen()).availableGeometry()
         y = (
             self.config.start_y
             if self.config.start_y is not None
@@ -67,10 +66,9 @@ class Character(QWidget):
 
     def _tick(self):
         frames = self.sprites[self.state]
-        size = 64 * self.config.scale
         pixmap = frames[self.frame_index].scaled(
-            size,
-            size,
+            self._size,
+            self._size,
             Qt.AspectRatioMode.KeepAspectRatio,
             Qt.TransformationMode.FastTransformation,
         )
