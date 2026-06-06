@@ -7,8 +7,8 @@ from sprite_sheet import load_frames
 
 SPRITE_FILES = {
     "idle": 2,
-    "walk_right": 4,
-    "walk_left": 4,
+    "walk_right": 6,
+    "walk_left": 6,
     "jump": 3,
     "happy": 4,
     "look_right": 2,
@@ -20,6 +20,12 @@ SPRITE_FILES = {
     "eat_fries": 4,
 }
 
+_STATE_TRANSITIONS = {
+    "sit_down": "sit_idle",
+    "sit_idle": "sit_idle",
+    "stand_up": "idle",
+}
+
 
 class Character(QWidget):
     hide_requested = pyqtSignal(str)
@@ -29,6 +35,8 @@ class Character(QWidget):
         super().__init__()
         self.config = config
         self._peers: list[str] = []
+        self._drag_start = None
+        self._drag_origin = None
         self._load_sprites()
         self._init_window()
         self._init_state()
@@ -41,7 +49,11 @@ class Character(QWidget):
         sprite_dir = Path(self.config.sprite_dir)
         self.sprites = {}
         for state, count in SPRITE_FILES.items():
-            self.sprites[state] = load_frames(str(sprite_dir / f"{state}.png"), count)
+            path = sprite_dir / f"{state}.png"
+            try:
+                self.sprites[state] = load_frames(str(path), count)
+            except FileNotFoundError:
+                pass
 
     def _init_window(self):
         self.setWindowFlags(
@@ -90,7 +102,7 @@ class Character(QWidget):
         if self.state in ("walk_right", "walk_left"):
             self._walk()
         elif self.frame_index == 0:
-            self._set_state("idle")
+            self._set_state(_STATE_TRANSITIONS.get(self.state, "idle"))
 
     def _walk(self):
         screen = (self.screen() or QApplication.primaryScreen()).availableGeometry()

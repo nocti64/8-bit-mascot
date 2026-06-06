@@ -50,7 +50,7 @@ def test_walk_left_sprites_exist(qtbot, config):
     char = Character(config)
     qtbot.addWidget(char)
     assert "walk_left" in char.sprites
-    assert len(char.sprites["walk_left"]) == 4
+    assert len(char.sprites["walk_left"]) == 6
 
 
 def test_new_sprites_loaded(qtbot, config):
@@ -60,3 +60,30 @@ def test_new_sprites_loaded(qtbot, config):
     for state, count in expected.items():
         assert state in char.sprites, f"missing sprite: {state}"
         assert len(char.sprites[state]) == count, f"{state}: expected {count} frames"
+
+
+def test_sit_down_transitions_to_sit_idle(qtbot, config):
+    char = Character(config)
+    qtbot.addWidget(char)
+    char._set_state("sit_down")
+    for _ in range(3):
+        char._tick()
+    assert char.state == "sit_idle"
+
+
+def test_sit_idle_loops(qtbot, config):
+    char = Character(config)
+    qtbot.addWidget(char)
+    char._set_state("sit_idle")
+    for _ in range(2):
+        char._tick()
+    assert char.state == "sit_idle"
+
+
+def test_stand_up_transitions_to_idle(qtbot, config):
+    char = Character(config)
+    qtbot.addWidget(char)
+    char._set_state("stand_up")
+    for _ in range(3):
+        char._tick()
+    assert char.state == "idle"
