@@ -1,0 +1,116 @@
+import random
+from pathlib import Path
+from PyQt6.QtWidgets import QWidget, QLabel
+from PyQt6.QtCore import Qt, QTimer
+from PyQt6.QtGui import QTransform
+from config_loader import CharacterConfig
+from sprite_sheet import load_frames, flip_horizontal
+
+SPRITE_FILES = {
+    "idle": 2,
+    "walk_right": 4,
+    "jump": 3,
+    "happy": 4,
+    "look_right": 2,
+    "look_left": 2,
+}
+
+
+class Character(QWidget):
+    def __init__(self, config: CharacterConfig):
+        super().__init__()
+        self.config = config
+        self._load_sprites()
+        self._init_window()
+        self._init_state()
+        self._init_timers()
+
+    def _load_sprites(self):
+        sprite_dir = Path(self.config.sprite_dir)
+        self.sprites = {}
+        for state, count in SPRITE_FILES.items():
+            self.sprites[state] = load_frames(str(sprite_dir / f"{state}.png"), count)
+        self.sprites["walk_left"] = flip_horizontal(self.sprites["walk_right"])
+
+    def _init_window(self):
+        self.setWindowFlags(
+            Qt.WindowType.FramelessWindowHint
+            | Qt.WindowType.WindowStaysOnTopHint
+            | Qt.WindowType.Tool
+        )
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+        size = 64 * self.config.scale
+        self.setFixedSize(size, size)
+        self.label = QLabel(self)
+        self.label.setFixedSize(size, size)
+        self.label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+    def _init_state(self):
+        self.state = "idle"
+        self.frame_index = 0
+        self.direction = 1
+        screen = self.screen().availableGeometry()
+        y = (
+            self.config.start_y
+            if self.config.start_y is not None
+            else screen.height() - self.height() - 48
+        )
+        self.move(self.config.start_x, y)
+
+    def _init_timers(self):
+        self.anim_timer = QTimer(self)
+        self.anim_timer.timeout.connect(self._tick)
+        self.anim_timer.start(1000 // self.config.fps)
+        self.behavior_timer = QTimer(self)
+        self.behavior_timer.timeout.connect(self._pick_behavior)
+        self._schedule_next_behavior()
+
+    def _tick(self):
+        frames = self.sprites[self.state]
+        size = 64 * self.config.scale
+        pixmap = frames[self.frame_index].scaled(
+            size,
+            size,
+            Qt.AspectRatioMode.KeepAspectRatio,
+            Qt.TransformationMode.FastTransformation,
+        )
+        self.label.setPixmap(pixmap)
+        self.frame_index = (self.frame_index + 1) % len(frames)
+
+        if self.state in ("walk_right", "walk_left"):
+            self._walk()
+        elif self.frame_index == 0:
+            self._set_state("idle")
+
+    def _walk(self):
+        screen = self.screen().availableGeometry()
+        new_x = self.x() + self.config.speed * self.direction
+        if new_x <= 0:
+            self.direction = 1
+            self._set_state("walk_right")
+        elif new_x >= screen.width() - self.width():
+            self.direction = -1
+            self._set_state("walk_left")
+        else:
+            self.move(new_x, self.y())
+
+    def _pick_behavior(self):
+        states = ["walk_right", "walk_left", "jump", "happy", "look_right", "look_left", "idle"]
+        weights = [20, 20, 10, 10, 15, 15, 10]
+        chosen = random.choices(states, weights=weights)[0]
+        if chosen == "walk_right":
+            self.direction = 1
+        elif chosen == "walk_left":
+            self.direction = -1
+        self._set_state(chosen)
+        self._schedule_next_behavior()
+
+    def _set_state(self, state: str):
+        self.state = state
+        self.frame_index = 0
+
+    def _schedule_next_behavior(self):
+        self.behavior_timer.start(random.randint(3000, 8000))
+
+    def mousePressEvent(self, event):
+        self._set_state("happy")
