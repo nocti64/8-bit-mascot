@@ -23,6 +23,8 @@ class Character(QWidget):
         super().__init__()
         self.config = config
         self._peers: list[str] = []
+        self._drag_start = None
+        self._drag_origin = None
         self._load_sprites()
         self._init_window()
         self._init_state()
@@ -119,7 +121,21 @@ class Character(QWidget):
 
     def mousePressEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton:
-            self._set_state("happy")
+            self._drag_start = event.globalPosition().toPoint()
+            self._drag_origin = self.pos()
+
+    def mouseMoveEvent(self, event):
+        if event.buttons() & Qt.MouseButton.LeftButton and self._drag_start is not None:
+            delta = event.globalPosition().toPoint() - self._drag_start
+            self.move(self._drag_origin + delta)
+
+    def mouseReleaseEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton and self._drag_start is not None:
+            delta = event.globalPosition().toPoint() - self._drag_start
+            if delta.manhattanLength() < 5:
+                self._set_state("happy")
+            self._drag_start = None
+            self._drag_origin = None
 
     def contextMenuEvent(self, event):
         from PyQt6.QtWidgets import QMenu
