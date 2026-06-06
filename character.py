@@ -3,15 +3,21 @@ from pathlib import Path
 from PyQt6.QtWidgets import QWidget, QLabel, QApplication
 from PyQt6.QtCore import Qt, QTimer, pyqtSignal
 from config_loader import CharacterConfig
-from sprite_sheet import load_frames, flip_horizontal
+from sprite_sheet import load_frames
 
 SPRITE_FILES = {
     "idle": 2,
     "walk_right": 4,
+    "walk_left": 4,
     "jump": 3,
     "happy": 4,
     "look_right": 2,
     "look_left": 2,
+    "sit_down": 3,
+    "sit_idle": 2,
+    "stand_up": 3,
+    "wave": 3,
+    "eat_fries": 4,
 }
 
 
@@ -38,7 +44,6 @@ class Character(QWidget):
         self.sprites = {}
         for state, count in SPRITE_FILES.items():
             self.sprites[state] = load_frames(str(sprite_dir / f"{state}.png"), count)
-        self.sprites["walk_left"] = flip_horizontal(self.sprites["walk_right"])
 
     def _init_window(self):
         self.setWindowFlags(

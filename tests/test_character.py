@@ -51,3 +51,12 @@ def test_walk_left_sprites_exist(qtbot, config):
     qtbot.addWidget(char)
     assert "walk_left" in char.sprites
     assert len(char.sprites["walk_left"]) == 4
+
+
+def test_new_sprites_loaded(qtbot, config):
+    char = Character(config)
+    qtbot.addWidget(char)
+    expected = {"sit_down": 3, "sit_idle": 2, "stand_up": 3, "wave": 3, "eat_fries": 4}
+    for state, count in expected.items():
+        assert state in char.sprites, f"missing sprite: {state}"
+        assert len(char.sprites[state]) == count, f"{state}: expected {count} frames"
