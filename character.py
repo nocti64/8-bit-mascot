@@ -1,7 +1,7 @@
 import random
 from pathlib import Path
 from PyQt6.QtWidgets import QWidget, QLabel, QApplication
-from PyQt6.QtCore import Qt, QTimer
+from PyQt6.QtCore import Qt, QTimer, pyqtSignal
 from config_loader import CharacterConfig
 from sprite_sheet import load_frames, flip_horizontal
 
@@ -16,13 +16,20 @@ SPRITE_FILES = {
 
 
 class Character(QWidget):
+    hide_requested = pyqtSignal(str)
+    action_requested = pyqtSignal(str, str)
+
     def __init__(self, config: CharacterConfig):
         super().__init__()
         self.config = config
+        self._peers: list[str] = []
         self._load_sprites()
         self._init_window()
         self._init_state()
         self._init_timers()
+
+    def set_peers(self, peer_names: list[str]):
+        self._peers = peer_names
 
     def _load_sprites(self):
         sprite_dir = Path(self.config.sprite_dir)
@@ -111,4 +118,5 @@ class Character(QWidget):
         self.behavior_timer.start(random.randint(3000, 8000))
 
     def mousePressEvent(self, event):
-        self._set_state("happy")
+        if event.button() == Qt.MouseButton.LeftButton:
+            self._set_state("happy")
