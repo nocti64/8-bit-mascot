@@ -108,7 +108,11 @@ class Character(QWidget):
         self.label.setPixmap(pixmap)
         self.frame_index = (self.frame_index + 1) % len(frames)
 
-        if self.state in ("walk_right", "walk_left"):
+        if self.state == "walk_right":
+            self.direction = 1  # always enforce direction matches state
+            self._walk()
+        elif self.state == "walk_left":
+            self.direction = -1  # always enforce direction matches state
             self._walk()
         elif self.frame_index == 0:
             self._set_state(_STATE_TRANSITIONS.get(self.state, "idle"))
@@ -146,7 +150,21 @@ class Character(QWidget):
 
     def mousePressEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton:
-            self._set_state("happy")
+            self._drag_start = event.globalPosition().toPoint()
+            self._drag_origin = self.pos()
+
+    def mouseMoveEvent(self, event):
+        if event.buttons() & Qt.MouseButton.LeftButton and self._drag_start is not None:
+            delta = event.globalPosition().toPoint() - self._drag_start
+            self.move(self._drag_origin + delta)
+
+    def mouseReleaseEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton and self._drag_start is not None:
+            delta = event.globalPosition().toPoint() - self._drag_start
+            if delta.manhattanLength() < 5:
+                self._set_state("happy")
+            self._drag_start = None
+            self._drag_origin = None
 
     def contextMenuEvent(self, event):
         from PyQt6.QtWidgets import QMenu
