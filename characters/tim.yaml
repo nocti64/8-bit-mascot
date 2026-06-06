@@ -3,5 +3,5 @@ sprite_dir: assets/tim
 speed: 2
 scale: 2
 start_x: 200
-start_y: null
+start_y: 0
 fps: 8
