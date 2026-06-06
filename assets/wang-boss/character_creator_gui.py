@@ -103,26 +103,33 @@ class CharacterCreatorApp(QMainWindow):
 
     def update_prompt(self):
         role = self.role_cb.currentText()
+        custom = self.custom_feat_edit.text()
         suit = self.suit_cb.currentText().lower()
         tie = self.tie_cb.currentText().lower()
         hair = self.hair_cb.currentText().lower()
         glasses = "wearing glasses" if self.glasses_chk.isChecked() else ""
         coffee = "holding a coffee cup" if self.coffee_chk.isChecked() else ""
         
-        tie_str = f"sharp {tie} tie" if tie != "none" else "no tie"
+        tie_str = f"<font color='red'><b>sharp {tie} tie</b></font>" if tie != "none" else "no tie"
         
-        prompt = f"""High-quality 8-bit mascot, Modern Pixel Art style, 64x64 resolution feel.
-Subject: {role}, male, professional and authoritative expression.
+        prompt_html = f"""<font color='black'>High-quality 8-bit mascot, Modern Pixel Art style, </font><font color='red'><b>fixed 64x64 pixel grid</b></font><font color='black'>, </font><font color='red'><b>magenta background</b></font><font color='black'>.
+<br><br>
+Subject: </font><font color='red'><b>{role}</b></font><font color='black'>, male, professional and authoritative expression.
+<br>
 Features: {hair} black executive hair, {suit} sharp suit, white shirt, {tie_str}.
+<br>
+Custom: {custom}
+<br>
 Accessories: {glasses} {coffee}.
+<br><br>
 Style: Rich colors, smooth gradients for shading, clean detailed linework, selective dark outlining.
+<br>
 Vibe: Professional, corporate, sharp.
-Reference style: Celeste, Stardew Valley pixel art depth."""
+<br>
+Reference style: Celeste, Stardew Valley pixel art depth.</font>"""
         
-        # Filter out empty accessory strings
-        prompt = "\n".join([line for line in prompt.split("\n") if line.strip() and not line.strip().endswith(":")])
-        
-        self.prompt_text.setPlainText(prompt)
+        # Filter and clean up (since it's HTML now, we handle it differently)
+        self.prompt_text.setHtml(prompt_html)
 
     def copy_to_clipboard(self):
         QApplication.clipboard().setText(self.prompt_text.toPlainText())
