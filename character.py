@@ -30,7 +30,7 @@ _STANDING_BEHAVIORS = [
     "walk_right", "walk_left", "jump", "happy",
     "look_right", "look_left", "idle", "sit_down", "wave", "eat_fries",
 ]
-_STANDING_WEIGHTS = [15, 15, 10, 10, 10, 10, 5, 10, 10, 5]
+_STANDING_WEIGHTS = [35, 35,  5,  5,  5,  5, 2,  3,  3,  2]
 
 
 class Character(QWidget):
