@@ -120,3 +120,57 @@ class Character(QWidget):
     def mousePressEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton:
             self._set_state("happy")
+
+    def contextMenuEvent(self, event):
+        from PyQt6.QtWidgets import QMenu
+        from PyQt6.QtGui import QAction
+
+        self.behavior_timer.stop()
+
+        menu = QMenu(self)
+
+        title = QAction(self.config.name, self)
+        title.setEnabled(False)
+        menu.addAction(title)
+        menu.addSeparator()
+
+        for label, state in [
+            ("Pet (Happy)", "happy"),
+            ("Jump", "jump"),
+            ("Walk Right", "walk_right"),
+            ("Walk Left", "walk_left"),
+            ("Look Right", "look_right"),
+            ("Look Left", "look_left"),
+            ("Idle", "idle"),
+        ]:
+            act = QAction(label, self)
+            act.triggered.connect(
+                lambda checked, s=state: self.action_requested.emit(self.config.name, s)
+            )
+            menu.addAction(act)
+
+        menu.addSeparator()
+
+        hide_act = QAction(f"Hide {self.config.name}", self)
+        hide_act.triggered.connect(
+            lambda: self.hide_requested.emit(self.config.name)
+        )
+        menu.addAction(hide_act)
+
+        for peer_name in self._peers:
+            peer_act = QAction(f"Show/Hide {peer_name}", self)
+            peer_act.triggered.connect(
+                lambda checked, p=peer_name: self.action_requested.emit(
+                    self.config.name, f"toggle_peer:{p}"
+                )
+            )
+            menu.addAction(peer_act)
+
+        menu.addSeparator()
+
+        quit_act = QAction("Quit", self)
+        quit_act.triggered.connect(QApplication.quit)
+        menu.addAction(quit_act)
+
+        menu.exec(event.globalPos())
+        self._schedule_next_behavior()
