@@ -26,6 +26,12 @@ _STATE_TRANSITIONS = {
     "stand_up": "idle",
 }
 
+_STANDING_BEHAVIORS = [
+    "walk_right", "walk_left", "jump", "happy",
+    "look_right", "look_left", "idle", "sit_down", "wave", "eat_fries",
+]
+_STANDING_WEIGHTS = [15, 15, 10, 10, 10, 10, 5, 10, 10, 5]
+
 
 class Character(QWidget):
     hide_requested = pyqtSignal(str)
@@ -89,6 +95,9 @@ class Character(QWidget):
         self._schedule_next_behavior()
 
     def _tick(self):
+        if self.state not in self.sprites:
+            self._set_state("idle")
+            return
         frames = self.sprites[self.state]
         pixmap = frames[self.frame_index].scaled(
             self._size,
@@ -117,9 +126,10 @@ class Character(QWidget):
             self.move(new_x, self.y())
 
     def _pick_behavior(self):
-        states = ["walk_right", "walk_left", "jump", "happy", "look_right", "look_left", "idle"]
-        weights = [20, 20, 10, 10, 15, 15, 10]
-        chosen = random.choices(states, weights=weights)[0]
+        if self.state == "sit_idle":
+            chosen = "stand_up"
+        else:
+            chosen = random.choices(_STANDING_BEHAVIORS, weights=_STANDING_WEIGHTS)[0]
         if chosen == "walk_right":
             self.direction = 1
         elif chosen == "walk_left":

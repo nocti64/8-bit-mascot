@@ -87,3 +87,27 @@ def test_stand_up_transitions_to_idle(qtbot, config):
     for _ in range(3):
         char._tick()
     assert char.state == "idle"
+
+
+def test_pick_behavior_when_sitting_always_stands_up(qtbot, config):
+    char = Character(config)
+    qtbot.addWidget(char)
+    char._set_state("sit_idle")
+    for _ in range(20):
+        char._pick_behavior()
+        assert char.state == "stand_up", "Expected stand_up while in sit_idle"
+        char._set_state("sit_idle")
+
+
+def test_pick_behavior_includes_new_standing_states(qtbot, config):
+    char = Character(config)
+    qtbot.addWidget(char)
+    char._set_state("idle")
+    seen = set()
+    for _ in range(500):
+        char._pick_behavior()
+        seen.add(char.state)
+        char._set_state("idle")
+    assert "sit_down" in seen
+    assert "wave" in seen
+    assert "eat_fries" in seen
