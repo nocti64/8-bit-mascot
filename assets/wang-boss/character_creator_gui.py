@@ -1,8 +1,11 @@
 import sys
+import os
+from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QPixmap
 from PyQt6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QHBoxLayout, QVBoxLayout, 
     QLabel, QComboBox, QCheckBox, QFormLayout, QTextEdit, 
-    QPushButton, QFileDialog, QMessageBox
+    QPushButton, QFileDialog, QMessageBox, QLineEdit, QFrame
 )
 
 class CharacterCreatorApp(QMainWindow):
@@ -26,6 +29,10 @@ class CharacterCreatorApp(QMainWindow):
         self.role_cb = QComboBox()
         self.role_cb.addItems(["Senior Manager", "Junior Exec", "Creative Director", "Adventurer"])
         form.addRow("Role:", self.role_cb)
+
+        self.custom_feat_edit = QLineEdit()
+        self.custom_feat_edit.setPlaceholderText("e.g. holding a golden briefcase")
+        form.insertRow(1, "Custom Feature:", self.custom_feat_edit) # Insert after Role
         
         self.suit_cb = QComboBox()
         self.suit_cb.addItems(["Dark Gray", "Navy Black", "Light Blue", "Brown"])
@@ -53,6 +60,21 @@ class CharacterCreatorApp(QMainWindow):
         self.content = QWidget()
         self.content_layout = QVBoxLayout(self.content)
         
+        self.preview_label = QLabel()
+        self.preview_label.setFixedSize(200, 200)
+        self.preview_label.setStyleSheet("background-color: magenta; border: 2px solid #ccc;")
+        self.preview_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        
+        # Load placeholder if exists
+        placeholder_path = "output/idle.png"
+        if os.path.exists(placeholder_path):
+            pixmap = QPixmap(placeholder_path).scaled(180, 180, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.FastTransformation)
+            self.preview_label.setPixmap(pixmap)
+        else:
+            self.preview_label.setText("[ Preview Placeholder ]")
+            
+        self.content_layout.insertWidget(0, self.preview_label, alignment=Qt.AlignmentFlag.AlignCenter)
+
         self.prompt_text = QTextEdit()
         self.content_layout.addWidget(self.prompt_text)
         
@@ -70,6 +92,7 @@ class CharacterCreatorApp(QMainWindow):
 
         # Connect signals
         self.role_cb.currentIndexChanged.connect(self.update_prompt)
+        self.custom_feat_edit.textChanged.connect(self.update_prompt)
         self.suit_cb.currentIndexChanged.connect(self.update_prompt)
         self.tie_cb.currentIndexChanged.connect(self.update_prompt)
         self.hair_cb.currentIndexChanged.connect(self.update_prompt)
