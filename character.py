@@ -81,7 +81,7 @@ class Character(QWidget):
             self._set_state("idle")
 
     def _walk(self):
-        screen = self.screen().availableGeometry()
+        screen = (self.screen() or QApplication.primaryScreen()).availableGeometry()
         new_x = self.x() + self.config.speed * self.direction
         if new_x <= 0:
             self.direction = 1
