@@ -10,12 +10,12 @@ OUT = Path("assets/wang")
 # look_right/left are derived from walk_right_1 (no separate look images exist)
 STATES = {
     "idle":       ["idle.png",          "idle.png"],
-    "walk_right": ["walk_right_1.png",  "walk_right_2.png", "walk_right_3.png", "walk_right_2.png"],
-    "jump":       ["jump_1.png",        "jump_2.png",        "jump_1.png"],
-    "happy":      ["ori_happy_1.png",   "happy_2.png",       "ori_happy_1.png",  "happy_2.png"],
-    "look_right": ["walk_right_1.png",  "walk_right_1.png"],
-    "look_left":  ["walk_right_1.png",  "walk_right_1.png"],  # flipped below
-    "walk_left":  ["walk_right_1.png",  "walk_right_2.png",  "walk_right_3.png",  "walk_right_2.png"],  # flipped
+    "walk_right": ["walk_right_1.png", "walk_right_2.png", "walk_right_3.png", "walk_right_2.png", "walk_right_1.png", "walk_right_2.png"],
+    "jump":       ["jump_1.png",       "jump_2.png",       "jump_1.png"],
+    "happy":      ["ori_happy_1.png",  "happy_2.png",      "ori_happy_1.png",  "happy_2.png"],
+    "look_right": ["walk_right_1.png", "walk_right_1.png"],
+    "look_left":  ["walk_right_1.png", "walk_right_1.png"],  # flipped below
+    "walk_left":  ["walk_right_1.png", "walk_right_2.png", "walk_right_3.png", "walk_right_2.png", "walk_right_1.png", "walk_right_2.png"],  # flipped
 }
 
 FLIP_STATES = {"look_left", "walk_left"}

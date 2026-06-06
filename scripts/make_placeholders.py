@@ -4,8 +4,8 @@ from PIL import Image
 
 SPRITE_FILES = {
     "idle": 2,
-    "walk_right": 4,
-    "walk_left": 4,
+    "walk_right": 6,
+    "walk_left": 6,
     "jump": 3,
     "happy": 4,
     "look_right": 2,
