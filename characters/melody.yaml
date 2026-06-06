@@ -1,0 +1,7 @@
+name: Melody
+sprite_dir: assets/melody
+speed: 2
+scale: 2
+start_x: 600
+start_y: null
+fps: 8
