@@ -1,5 +1,5 @@
 import sys
-from PyQt6.QtWidgets import QApplication, QMainWindow, QWidget, QHBoxLayout, QVBoxLayout, QLabel, QComboBox, QCheckBox, QFormLayout
+from PyQt6.QtWidgets import QApplication, QMainWindow, QWidget, QHBoxLayout, QVBoxLayout, QLabel, QComboBox, QCheckBox, QFormLayout, QTextEdit
 
 class CharacterCreatorApp(QMainWindow):
     def __init__(self):
@@ -45,11 +45,47 @@ class CharacterCreatorApp(QMainWindow):
         
         self.layout.addWidget(self.sidebar)
         
-        # Content area (Placeholder)
+        # Content area
         self.content = QWidget()
         self.content_layout = QVBoxLayout(self.content)
-        self.content_layout.addWidget(QLabel("Prompt Display Area"))
+        
+        self.prompt_text = QTextEdit()
+        self.content_layout.addWidget(self.prompt_text)
+        
         self.layout.addWidget(self.content)
+
+        # Connect signals
+        self.role_cb.currentIndexChanged.connect(self.update_prompt)
+        self.suit_cb.currentIndexChanged.connect(self.update_prompt)
+        self.tie_cb.currentIndexChanged.connect(self.update_prompt)
+        self.hair_cb.currentIndexChanged.connect(self.update_prompt)
+        self.glasses_chk.stateChanged.connect(self.update_prompt)
+        self.coffee_chk.stateChanged.connect(self.update_prompt)
+        
+        self.update_prompt()
+
+    def update_prompt(self):
+        role = self.role_cb.currentText()
+        suit = self.suit_cb.currentText().lower()
+        tie = self.tie_cb.currentText().lower()
+        hair = self.hair_cb.currentText().lower()
+        glasses = "wearing glasses" if self.glasses_chk.isChecked() else ""
+        coffee = "holding a coffee cup" if self.coffee_chk.isChecked() else ""
+        
+        tie_str = f"sharp {tie} tie" if tie != "none" else "no tie"
+        
+        prompt = f"""High-quality 8-bit mascot, Modern Pixel Art style, 64x64 resolution feel.
+Subject: {role}, male, professional and authoritative expression.
+Features: {hair} black executive hair, {suit} sharp suit, white shirt, {tie_str}.
+Accessories: {glasses} {coffee}.
+Style: Rich colors, smooth gradients for shading, clean detailed linework, selective dark outlining.
+Vibe: Professional, corporate, sharp.
+Reference style: Celeste, Stardew Valley pixel art depth."""
+        
+        # Filter out empty accessory strings
+        prompt = "\n".join([line for line in prompt.split("\n") if line.strip() and not line.strip().endswith(":")])
+        
+        self.prompt_text.setPlainText(prompt)
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
