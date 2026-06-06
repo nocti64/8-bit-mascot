@@ -108,11 +108,7 @@ class Character(QWidget):
         self.label.setPixmap(pixmap)
         self.frame_index = (self.frame_index + 1) % len(frames)
 
-        if self.state == "walk_right":
-            self.direction = 1  # always enforce direction matches state
-            self._walk()
-        elif self.state == "walk_left":
-            self.direction = -1  # always enforce direction matches state
+        if self.state in ("walk_right", "walk_left"):
             self._walk()
         elif self.frame_index == 0:
             self._set_state(_STATE_TRANSITIONS.get(self.state, "idle"))
@@ -121,10 +117,8 @@ class Character(QWidget):
         screen = (self.screen() or QApplication.primaryScreen()).availableGeometry()
         new_x = self.x() + self.config.speed * self.direction
         if new_x <= 0:
-            self.direction = 1
             self._set_state("walk_right")
         elif new_x >= screen.width() - self.width():
-            self.direction = -1
             self._set_state("walk_left")
         else:
             self.move(new_x, self.y())
@@ -134,16 +128,16 @@ class Character(QWidget):
             chosen = "stand_up"
         else:
             chosen = random.choices(_STANDING_BEHAVIORS, weights=_STANDING_WEIGHTS)[0]
-        if chosen == "walk_right":
-            self.direction = 1
-        elif chosen == "walk_left":
-            self.direction = -1
         self._set_state(chosen)
         self._schedule_next_behavior()
 
     def _set_state(self, state: str):
         self.state = state
         self.frame_index = 0
+        if state == "walk_right":
+            self.direction = 1
+        elif state == "walk_left":
+            self.direction = -1
 
     def _schedule_next_behavior(self):
         self.behavior_timer.start(random.randint(3000, 8000))
