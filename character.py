@@ -29,8 +29,6 @@ class Character(QWidget):
         super().__init__()
         self.config = config
         self._peers: list[str] = []
-        self._drag_start = None
-        self._drag_origin = None
         self._load_sprites()
         self._init_window()
         self._init_state()
@@ -43,11 +41,7 @@ class Character(QWidget):
         sprite_dir = Path(self.config.sprite_dir)
         self.sprites = {}
         for state, count in SPRITE_FILES.items():
-            path = sprite_dir / f"{state}.png"
-            try:
-                self.sprites[state] = load_frames(str(path), count)
-            except FileNotFoundError:
-                pass  # character doesn't have this animation
+            self.sprites[state] = load_frames(str(sprite_dir / f"{state}.png"), count)
 
     def _init_window(self):
         self.setWindowFlags(
@@ -111,12 +105,8 @@ class Character(QWidget):
             self.move(new_x, self.y())
 
     def _pick_behavior(self):
-        candidates = [
-            ("walk_right", 20), ("walk_left", 20), ("jump", 10), ("happy", 10),
-            ("look_right", 15), ("look_left", 15), ("idle", 10),
-        ]
-        available = [(s, w) for s, w in candidates if s in self.sprites]
-        states, weights = zip(*available) if available else (["idle"], [1])
+        states = ["walk_right", "walk_left", "jump", "happy", "look_right", "look_left", "idle"]
+        weights = [20, 20, 10, 10, 15, 15, 10]
         chosen = random.choices(states, weights=weights)[0]
         if chosen == "walk_right":
             self.direction = 1
@@ -134,21 +124,7 @@ class Character(QWidget):
 
     def mousePressEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton:
-            self._drag_start = event.globalPosition().toPoint()
-            self._drag_origin = self.pos()
-
-    def mouseMoveEvent(self, event):
-        if event.buttons() & Qt.MouseButton.LeftButton and self._drag_start is not None:
-            delta = event.globalPosition().toPoint() - self._drag_start
-            self.move(self._drag_origin + delta)
-
-    def mouseReleaseEvent(self, event):
-        if event.button() == Qt.MouseButton.LeftButton and self._drag_start is not None:
-            delta = event.globalPosition().toPoint() - self._drag_start
-            if delta.manhattanLength() < 5:
-                self._set_state("happy")
-            self._drag_start = None
-            self._drag_origin = None
+            self._set_state("happy")
 
     def contextMenuEvent(self, event):
         from PyQt6.QtWidgets import QMenu
