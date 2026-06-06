@@ -51,7 +51,7 @@ def test_close_hides_not_quits(qtbot, panel):
     event = QCloseEvent()
     panel.closeEvent(event)
     assert not event.isAccepted()
-    assert panel.isVisible()
+    assert not panel.isVisible()
 
 
 def test_show_all_signal_exists(qtbot, panel):

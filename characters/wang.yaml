@@ -1,0 +1,7 @@
+name: 王老闆
+sprite_dir: assets/wang
+speed: 2
+scale: 2
+start_x: 400
+start_y: null
+fps: 8

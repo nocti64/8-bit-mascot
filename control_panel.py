@@ -1,6 +1,6 @@
 from PyQt6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout,
-    QLabel, QPushButton, QFrame,
+    QLabel, QPushButton, QFrame, QApplication,
 )
 from PyQt6.QtCore import Qt, pyqtSignal
 
@@ -53,6 +53,15 @@ class ControlPanel(QWidget):
         bottom.addWidget(hide_all_btn)
         layout.addLayout(bottom)
 
+        line2 = QFrame()
+        line2.setFrameShape(QFrame.Shape.HLine)
+        line2.setFrameShadow(QFrame.Shadow.Sunken)
+        layout.addWidget(line2)
+
+        quit_btn = QPushButton("Quit App")
+        quit_btn.clicked.connect(QApplication.quit)
+        layout.addWidget(quit_btn)
+
     def _toggle(self, name: str):
         if self._buttons[name].text() == "Hide":
             self.hide_requested.emit(name)
@@ -65,3 +74,4 @@ class ControlPanel(QWidget):
 
     def closeEvent(self, event):
         event.ignore()
+        self.hide()
